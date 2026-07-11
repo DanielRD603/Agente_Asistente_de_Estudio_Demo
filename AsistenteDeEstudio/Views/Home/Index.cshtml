@@ -1,0 +1,74 @@
+@model StudyAssistantDemo.Models.PromptViewModel
+
+@{
+    ViewData["Title"] = "Asistente de Estudio";
+}
+
+<div class="container my-4" style="max-width: 800px;">
+    <header class="mb-4">
+        <h1>Asistente de Estudio</h1>
+        <p class="text-muted small mb-0">
+            Modelo: <strong>@Model.Model</strong> · Servidor: <strong>@Model.BaseUrl</strong>
+        </p>
+    </header>
+
+    <form method="post" asp-action="Index" id="promptForm">
+        <div class="mb-3">
+            <label for="selectedTechnique" class="form-label fw-bold">Técnica de prompting</label>
+            <select id="selectedTechnique" name="selectedTechnique" class="form-select">
+                @foreach (var technique in Model.AvailableTechniques)
+                {
+                    if (technique == Model.SelectedTechnique)
+                    {
+                        <option value="@technique" selected>@technique</option>
+                    }
+                    else
+                    {
+                        <option value="@technique">@technique</option>
+                    }
+                }
+            </select>
+        </div>
+
+        <div class="mb-3">
+            <label for="query" class="form-label fw-bold">Pregunta o tema de estudio</label>
+            <textarea id="query" name="query" class="form-control" rows="4"
+                      placeholder="Ej: Explícame la Ley de Ohm / Genera preguntas sobre la Revolución Francesa...">@Model.Query</textarea>
+        </div>
+
+        <button type="submit" id="submitButton" class="btn btn-primary">
+            <span id="submitText">Ejecutar</span>
+            <span id="submitSpinner" class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span>
+        </button>
+    </form>
+
+    @if (!string.IsNullOrEmpty(Model.Error))
+    {
+        <div class="alert alert-danger mt-4">
+            <strong>Error:</strong> @Model.Error
+        </div>
+    }
+
+    @if (!string.IsNullOrEmpty(Model.Response))
+    {
+        <div class="card mt-4">
+            <div class="card-header">
+                Respuesta (@Model.SelectedTechnique)
+            </div>
+            <div class="card-body">
+                <pre style="white-space: pre-wrap; font-family: inherit; margin: 0;">@Model.Response</pre>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        document.getElementById("promptForm").addEventListener("submit", function () {
+            const button = document.getElementById("submitButton");
+            button.disabled = true;
+            document.getElementById("submitText").textContent = "Procesando...";
+            document.getElementById("submitSpinner").classList.remove("d-none");
+        });
+    </script>
+}
