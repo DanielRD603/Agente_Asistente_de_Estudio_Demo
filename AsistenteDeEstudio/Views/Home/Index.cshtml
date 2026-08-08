@@ -4,63 +4,68 @@
     ViewData["Title"] = "Asistente de Estudio";
 }
 
-<div class="container my-4" style="max-width: 800px;">
-    <header class="mb-4">
-        <h1>Asistente de Estudio</h1>
-        <p class="text-muted small mb-0">
-            Modelo: <strong>@Model.Model</strong> · Servidor: <strong>@Model.BaseUrl</strong>
-        </p>
-    </header>
+<h1 class="page-title">Asistente de Estudio</h1>
+<p class="meta-line">
+    modelo: <strong>@Model.Model</strong> &nbsp;·&nbsp; servidor: <strong>@Model.BaseUrl</strong>
+</p>
 
-    <form method="post" asp-action="Index" id="promptForm">
-        <div class="mb-3">
-            <label for="selectedTechnique" class="form-label fw-bold">Técnica de prompting</label>
-            <select id="selectedTechnique" name="selectedTechnique" class="form-select">
-                @foreach (var technique in Model.AvailableTechniques)
-                {
-                    if (technique == Model.SelectedTechnique)
-                    {
-                        <option value="@technique" selected>@technique</option>
-                    }
-                    else
-                    {
-                        <option value="@technique">@technique</option>
-                    }
-                }
-            </select>
+<form method="post" asp-action="Index" id="promptForm">
+    <label class="field-label">Técnica de prompting</label>
+    <div class="tech-tabs">
+        @foreach (var technique in Model.AvailableTechniques)
+        {
+            var inputId = "tech-" + technique.Replace(" ", "");
+            <input type="radio" id="@inputId" name="selectedTechnique" value="@technique"
+                   checked="@(technique == Model.SelectedTechnique ? "checked" : null)" />
+            <label for="@inputId" data-tech="@technique">@technique</label>
+        }
+    </div>
+
+    <label for="query" class="field-label">Pregunta o tema de estudio</label>
+    <textarea id="query" name="query" rows="4"
+              placeholder="Ej: Explícame la Ley de Ohm / Genera preguntas sobre la Revolución Francesa...">@Model.Query</textarea>
+
+    <br />
+    <button type="submit" id="submitButton" class="btn-chalk">
+        <span id="submitText">Ejecutar</span>
+    </button>
+</form>
+
+@if (!string.IsNullOrEmpty(Model.Error))
+{
+    <div class="alert-error">@Model.Error</div>
+}
+
+@if (!string.IsNullOrEmpty(Model.Response))
+{
+    <div class="response-card" data-tech="@Model.SelectedTechnique">
+        <div class="card-label"><span>respuesta · @Model.SelectedTechnique</span></div>
+        <pre class="card-body-text">@Model.Response</pre>
+    </div>
+}
+
+@if (Model.History.Any())
+{
+    <div class="history-section">
+        <div class="history-heading">
+            <h2>Historial de esta sesión</h2>
+            <form method="post" asp-action="ClearHistory">
+                <button type="submit" class="btn-ghost">limpiar</button>
+            </form>
         </div>
 
-        <div class="mb-3">
-            <label for="query" class="form-label fw-bold">Pregunta o tema de estudio</label>
-            <textarea id="query" name="query" class="form-control" rows="4"
-                      placeholder="Ej: Explícame la Ley de Ohm / Genera preguntas sobre la Revolución Francesa...">@Model.Query</textarea>
-        </div>
-
-        <button type="submit" id="submitButton" class="btn btn-primary">
-            <span id="submitText">Ejecutar</span>
-            <span id="submitSpinner" class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span>
-        </button>
-    </form>
-
-    @if (!string.IsNullOrEmpty(Model.Error))
-    {
-        <div class="alert alert-danger mt-4">
-            <strong>Error:</strong> @Model.Error
-        </div>
-    }
-
-    @if (!string.IsNullOrEmpty(Model.Response))
-    {
-        <div class="card mt-4">
-            <div class="card-header">
-                Respuesta (@Model.SelectedTechnique)
+        @foreach (var item in Enumerable.Reverse(Model.History))
+        {
+            <div class="history-card" data-tech="@item.Technique">
+                <div class="card-label">
+                    <span>@item.Technique — @item.Query</span>
+                    <span>@item.Timestamp.ToString("HH:mm:ss")</span>
+                </div>
+                <pre class="card-body-text">@item.Response</pre>
             </div>
-            <div class="card-body">
-                <pre style="white-space: pre-wrap; font-family: inherit; margin: 0;">@Model.Response</pre>
-            </div>
-        </div>
-    }
-</div>
+        }
+    </div>
+}
 
 @section Scripts {
     <script>
@@ -68,7 +73,6 @@
             const button = document.getElementById("submitButton");
             button.disabled = true;
             document.getElementById("submitText").textContent = "Procesando...";
-            document.getElementById("submitSpinner").classList.remove("d-none");
         });
     </script>
 }

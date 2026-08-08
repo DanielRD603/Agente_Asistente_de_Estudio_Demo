@@ -9,4 +9,5 @@ public class PromptViewModel
     public string Query { get; set; } = string.Empty;
     public string? Response { get; set; }
     public string? Error { get; set; }
+    public List<HistoryItem> History { get; set; } = new();
 }

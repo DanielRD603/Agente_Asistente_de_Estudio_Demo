@@ -3,27 +3,245 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - StudyAssistantDemo</title>
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/StudyAssistantDemo.styles.css" asp-append-version="true" />
+    <title>@ViewData["Title"] - Asistente de Estudio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #1e2b22;
+            --bg-panel: #24352a;
+            --bg-input: #2b3d31;
+            --chalk: #f3efe3;
+            --chalk-dim: #b7c2b4;
+            --line: rgba(243, 239, 227, 0.16);
+
+    
+            --c-zero: #7fb3d5;
+            --c-few: #e8c468;
+            --c-cot: #e2725b;
+            --c-role: #8bc48a;
+        }
+
+        * { box-sizing: border-box; }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            background: var(--bg);
+            background-image:
+                repeating-linear-gradient(rgba(255,255,255,0.02) 0px, rgba(255,255,255,0.02) 1px, transparent 1px, transparent 32px);
+            color: var(--chalk);
+            font-family: 'Inter', system-ui, sans-serif;
+            min-height: 100vh;
+        }
+
+        a { color: var(--c-zero); }
+
+        .topbar {
+            border-bottom: 1px dashed var(--line);
+            padding: 18px 24px;
+        }
+
+        .topbar .brand {
+            font-family: 'Caveat', cursive;
+            font-size: 1.7rem;
+            font-weight: 700;
+            color: var(--chalk);
+            text-decoration: none;
+            letter-spacing: 0.5px;
+        }
+
+        .wrap {
+            max-width: 760px;
+            margin: 0 auto;
+            padding: 40px 24px 80px;
+        }
+
+        h1.page-title {
+            font-family: 'Caveat', cursive;
+            font-size: 3.4rem;
+            font-weight: 700;
+            margin: 0 0 4px;
+            line-height: 1;
+            transform: rotate(-1deg);
+        }
+
+        .meta-line {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.78rem;
+            color: var(--chalk-dim);
+            margin: 0 0 32px;
+            letter-spacing: 0.02em;
+        }
+
+        .meta-line strong { color: var(--chalk); font-weight: 600; }
+
+        label.field-label {
+            display: block;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--chalk-dim);
+            margin-bottom: 10px;
+        }
+
+       
+        .tech-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 28px;
+        }
+
+        .tech-tabs input { position: absolute; opacity: 0; pointer-events: none; }
+
+        .tech-tabs label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.82rem;
+            padding: 9px 16px;
+            border: 1px dashed var(--line);
+            border-radius: 3px 3px 0 0;
+            color: var(--chalk-dim);
+            cursor: pointer;
+            transition: all 0.15s ease;
+            background: transparent;
+        }
+
+        .tech-tabs label:hover { color: var(--chalk); border-color: var(--chalk-dim); }
+
+        .tech-tabs input:checked + label {
+            color: var(--bg);
+            border-style: solid;
+            font-weight: 600;
+        }
+
+        .tech-tabs input:checked + label[data-tech="Zero-shot"] { background: var(--c-zero); border-color: var(--c-zero); }
+        .tech-tabs input:checked + label[data-tech="Few-shot"] { background: var(--c-few); border-color: var(--c-few); }
+        .tech-tabs input:checked + label[data-tech="Chain-of-Thought"] { background: var(--c-cot); border-color: var(--c-cot); }
+        .tech-tabs input:checked + label[data-tech="Role Prompting"] { background: var(--c-role); border-color: var(--c-role); }
+
+        textarea, select {
+            width: 100%;
+            background: var(--bg-input);
+            border: 1px dashed var(--line);
+            border-radius: 4px;
+            color: var(--chalk);
+            font-family: 'Inter', sans-serif;
+            font-size: 0.95rem;
+            padding: 14px;
+            resize: vertical;
+        }
+
+        textarea:focus, select:focus, button:focus, .tech-tabs label:focus-visible {
+            outline: 2px solid var(--c-few);
+            outline-offset: 2px;
+        }
+
+        textarea::placeholder { color: var(--chalk-dim); opacity: 0.7; }
+
+        .btn-chalk {
+            margin-top: 18px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 0.03em;
+            background: var(--c-few);
+            color: #26301c;
+            border: none;
+            border-radius: 4px;
+            padding: 12px 28px;
+            cursor: pointer;
+            transition: transform 0.1s ease, opacity 0.15s ease;
+        }
+
+        .btn-chalk:hover { transform: translateY(-1px); }
+        .btn-chalk:disabled { opacity: 0.6; cursor: wait; transform: none; }
+
+        .btn-ghost {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem;
+            background: transparent;
+            color: var(--chalk-dim);
+            border: 1px dashed var(--line);
+            border-radius: 4px;
+            padding: 7px 14px;
+            cursor: pointer;
+        }
+
+        .btn-ghost:hover { color: var(--chalk); border-color: var(--chalk-dim); }
+
+        .alert-error {
+            margin-top: 24px;
+            border: 1px dashed var(--c-cot);
+            border-radius: 4px;
+            padding: 14px 16px;
+            color: var(--c-cot);
+            font-size: 0.9rem;
+        }
+
+        .response-card, .history-card {
+            margin-top: 28px;
+            background: var(--bg-panel);
+            border-left: 3px solid var(--c-zero);
+            border-radius: 0 4px 4px 0;
+            padding: 18px 20px;
+        }
+
+        .response-card[data-tech="Zero-shot"], .history-card[data-tech="Zero-shot"] { border-left-color: var(--c-zero); }
+        .response-card[data-tech="Few-shot"], .history-card[data-tech="Few-shot"] { border-left-color: var(--c-few); }
+        .response-card[data-tech="Chain-of-Thought"], .history-card[data-tech="Chain-of-Thought"] { border-left-color: var(--c-cot); }
+        .response-card[data-tech="Role Prompting"], .history-card[data-tech="Role Prompting"] { border-left-color: var(--c-role); }
+
+        .card-label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--chalk-dim);
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .card-body-text {
+            white-space: pre-wrap;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.92rem;
+            line-height: 1.55;
+            margin: 0;
+        }
+
+        .history-section { margin-top: 56px; }
+
+        .history-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            border-bottom: 1px dashed var(--line);
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+
+        .history-heading h2 {
+            font-family: 'Caveat', cursive;
+            font-size: 1.7rem;
+            margin: 0;
+            font-weight: 700;
+        }
+
+        .history-card { margin-top: 14px; }
+    </style>
 </head>
 <body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">Asistente de Estudio</a>
-            </div>
-        </nav>
-    </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
+    <div class="topbar">
+        <a class="brand" asp-area="" asp-controller="Home" asp-action="Index">✎ Asistente de Estudio</a>
+    </div>
+    <div class="wrap">
+        @RenderBody()
     </div>
 
-    <script src="~/lib/jquery/dist/jquery.min.js"></script>
-    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>
